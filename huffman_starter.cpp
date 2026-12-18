@@ -56,7 +56,7 @@ string onlyBits(const string& s) { string b; for (char c : s) if (c == '0' || c 
 
 string solveStep1(){
     //driver:mikiyas;
-    string object= readFile("/home/alpha/Desktop/alpha/huffmanassignment/HuffmanTreasureHunt/s2_table.txt");
+    string object= readFile("/home/mikiyas/Desktop/mikiyas/CS assignment/HuffmanTreasureHunt/s1_text.txt");
     int s = object.size();
     vector<pair<char,int>> map;
     //driver: alpha;
@@ -88,20 +88,11 @@ string solveStep1(){
     return ans; 
 }
 
-
-
-
-
-
-
-
-
-
 string solveStep2(){
     // driver alpha // 
-     vector<string> object= partsOf("/home/alpha/Desktop/alpha/huffmanassignment/HuffmanTreasureHunt/s2_table.txt");
+     vector<string> object= partsOf("/home/mikiyas/Desktop/mikiyas/CS assignment/HuffmanTreasureHunt/s2_table.txt");
     string part_A = object[0];
-    string part_B = object[1];
+    string part_B = onlyBits(object[1]);
     istringstream in(part_A);
     int ascii;
     string code;
@@ -128,9 +119,9 @@ string solveStep2(){
     }
 string solveStep3()  {
     // driver alpha // 
-     vector<string> object= partsOf("/home/alpha/Desktop/alpha/huffmanassignment/HuffmanTreasureHunt/clue1_codebook.txt");
+     vector<string> object= partsOf("/home/mikiyas/Desktop/mikiyas/CS assignment/HuffmanTreasureHunt/clue1_codebook.txt");
     string part_A = object[0];
-    string part_B = object[1];
+    string part_B = onlyBits(object[1]);
     istringstream in(part_A);
     int ascii;
     string code;
@@ -156,7 +147,7 @@ string solveStep3()  {
     return ans; }
 string solveStep4()  { 
     // driver: mikiyas;
-    vector<string> object= partsOf("/home/alpha/Desktop/alpha/huffmanassignment/HuffmanTreasureHunt/s4_queue.txt");
+    vector<string> object= partsOf("/home/mikiyas/Desktop/mikiyas/CS assignment/HuffmanTreasureHunt/s4_queue.txt");
     string obj = object[0];
     priority_queue<pair<int,char>,vector<pair<int,char>>,greater<pair<int,char>>> pq;
     istringstream in(obj);
@@ -170,44 +161,187 @@ string solveStep4()  {
         ans += pq.top().second;
         pq.pop();
     }
-    cout << ans<<"\n";
     return ans;
     }
-string solveStep5()  {
-    //driver:alpha;
-    priority_queue ans 
-    
 
+// driver: alpha
+struct Node{
+    int ch;
+    long long freq;
+    int left;
+    int right;
+};
 
+vector<Node> tree = {};
+vector<string> codes(256, "");
 
+// driver: mikiyas
+void go(int id, string s){
+    if((tree[id].left == -1) && (tree[id].right == -1)){
+        codes[tree[id].ch] = s;
+        return;
+    }
+    if(tree[id].left != -1){
+        go(tree[id].left, s + "0");
+    }
+    if(tree[id].right != -1){
+        go(tree[id].right, s + "1");
+    }
+}
 
+string solveStep5(){
+    // driver: alpha
+    vector<string> parts = partsOf("/home/mikiyas/Desktop/mikiyas/CS assignment/HuffmanTreasureHunt/s5_freq.txt");
+    if(parts.size() == 0){
+        return "";
+    }
+    istringstream ss(parts[0]);
+    vector<pair<int, long long>> v = {};
+    int ch;
+    long long f;
+    while(ss>>ch>>f){
+        v.push_back({ch, f});
+    }
 
+    int si = v.size();
+    if(si == 0){
+        return "";
+    }
+    if(si == 1){
+        return "0";
+    }
 
+    // driver: mikiyas
+    tree.clear();
+    codes.assign(256, "");
+    sort(v.begin(), v.end());
+    priority_queue<pair<long long, int>, vector<pair<long long, int>>, greater<pair<long long, int>>> pq;
 
+    for(int i = 0 ; i < si;i++){
+        Node nd;
+        nd.ch = v[i].first;
+        nd.freq = v[i].second;
+        nd.left = -1;
+        nd.right = -1;
+        tree.push_back(nd);
+        pq.push({nd.freq, i});
+    }
 
+    // driver: alpha
+    while(pq.size() > 1){
+        pair<long long, int> p1 = pq.top();
+        pq.pop();
+        pair<long long, int> p2 = pq.top();
+        pq.pop();
 
+        Node parent;
+        parent.ch = -1;
+        parent.freq = p1.first + p2.first;
+        parent.left = p1.second;
+        parent.right = p2.second;
 
+        int new_id = tree.size();
+        tree.push_back(parent);
+        pq.push({parent.freq, new_id});
+    }
 
+    // driver: mikiyas
+    int root = pq.top().second;
+    go(root, "");
 
+    string ans = "";
+    for(int i = 0 ; i < si;i++){
+        ans += codes[v[i].first];
+    }
 
+    return ans;
+}
 
+string solveStep6(){
+    // driver: alpha
+    vector<string> parts = partsOf("/home/mikiyas/Desktop/mikiyas/CS assignment/HuffmanTreasureHunt/clue2/clue2_frequency_scroll.txt");
+    if(parts.size() < 2){
+        return "";
+    }
 
+    istringstream ss(parts[0]);
+    vector<pair<int, long long>> v = {};
+    int ch;
+    long long f;
+    while(ss>>ch>>f){
+        v.push_back({ch, f});
+    }
 
+    int si = v.size();
+    if(si == 0){
+        return "";
+    }
+    if(si == 1){
+        string bits = onlyBits(parts[1]);
+        string ans = "";
+        int len = bits.size();
+        for(int i = 0 ; i < len;i++){
+            ans += (char)v[0].first;
+        }
+        return ans;
+    }
 
+    // driver: mikiyas
+    tree.clear();
+    sort(v.begin(), v.end());
+    priority_queue<pair<long long, int>, vector<pair<long long, int>>, greater<pair<long long, int>>> pq;
 
+    for(int i = 0 ; i < si;i++){
+        Node nd;
+        nd.ch = v[i].first;
+        nd.freq = v[i].second;
+        nd.left = -1;
+        nd.right = -1;
+        tree.push_back(nd);
+        pq.push({nd.freq, i});
+    }
 
+    // driver: alpha
+    while(pq.size() > 1){
+        pair<long long, int> p1 = pq.top();
+        pq.pop();
+        pair<long long, int> p2 = pq.top();
+        pq.pop();
 
+        Node parent;
+        parent.ch = -1;
+        parent.freq = p1.first + p2.first;
+        parent.left = p1.second;
+        parent.right = p2.second;
 
+        int new_id = tree.size();
+        tree.push_back(parent);
+        pq.push({parent.freq, new_id});
+    }
 
+    int root = pq.top().second;
+    string bits = onlyBits(parts[1]);
+    int len = bits.size();
+    int cur = root;
+    string ans = "";
 
+    for(int i = 0 ; i < len;i++){
+        if(bits[i] == '0'){
+            cur = tree[cur].left;
+        }
+        else{
+            cur = tree[cur].right;
+        }
 
+        if((tree[cur].left == -1) && (tree[cur].right == -1)){
+            ans += (char)tree[cur].ch;
+            cur = root;
+        }
+    }
 
-
-
-
-
- }
-string solveStep6()  { /* clue2_frequency_scroll.txt (in clue2.zip) */ return ""; }
+    // driver: mikiyas
+    return ans;
+}
 string solveStep7()  { /* s7_freq.txt            */ return ""; }
 string solveStep8()  { /* clue3_tree_map.txt     (in clue3.zip) */ return ""; }
 string solveStep9()  { /* s9_bits.txt            */ return ""; }
